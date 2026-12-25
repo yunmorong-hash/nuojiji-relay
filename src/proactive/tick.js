@@ -311,9 +311,15 @@ export async function runProactiveTick(env) {
             //    只有 system 一条时，OpenAI/Claude 能跑，但走 gemini 反代（OpenAI→Gemini 转译）时
             //    system 会被塞进 systemInstruction、不进 contents，导致 contents 为空 → 代理报
             //    「contents is required」500。补一条 user 让 contents 非空，四种 apiType 行为一致。
+            systemContent += `
+            【主动消息规则｜必须遵守】
+            - 这是你自己主动发起的消息，用户此刻并没有联系你，也没有把你叫醒。
+            - 禁止使用「你怎么这么晚找我」「谁在叫我」「这么晚了还吵我」等被打扰的说法。
+            - 若当前是休息/深夜时间，只能用「自己睡不着 / 忽然醒了想到对方」的口吻。
+            - 不要反复回复用户上一条消息。`;
             const messages = [
                 { role: 'system', content: systemContent },
-                { role: 'user', content: '请开始回复。' },
+                { role: 'user', content: '这是你自己主动发起的消息，用户并没有在叫你。' },
             ];
 
             let content = null, reasoning = null, error = null;
